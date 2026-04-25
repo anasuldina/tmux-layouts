@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "layouts": {
+    "audit": {
+      "windows": [
+        {"name": "scope", "panes": ["echo scope: list hosts and owners", "echo scope: note open questions"]},
+        {"name": "checks", "panes": ["echo checks: run baseline reads", "echo checks: capture diffs"]},
+        {"name": "report", "panes": ["echo report: draft findings"]}
+      ]
+    },
+    "deploy": {
+      "windows": [
+        {"name": "preflight", "panes": ["echo deploy: confirm window"]},
+        {"name": "observe", "panes": ["echo deploy: watch logs", "echo deploy: keep rollback ready"]}
+      ]
+    }
+  }
+}
