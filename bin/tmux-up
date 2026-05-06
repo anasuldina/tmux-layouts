@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+ROOT_DIR=$(cd -- "$SCRIPT_DIR/.." && pwd)
+# shellcheck source=../lib/layouts.sh
+. "$ROOT_DIR/lib/layouts.sh"
+
+CONFIG="$ROOT_DIR/config/layouts.yml"
+SESSION=""
+LAYOUT=""
+
+usage() {
+  cat <<'USAGE'
+Usage: tmux-up [--config FILE] [--session NAME] <layout>
+       tmux-up --list [--config FILE]
+USAGE
+}
+
+list_layouts() {
+  config_layout_names "$CONFIG"
+}
+
+layout_exists() {
+  local name=$1
+  config_layout_names "$CONFIG" | grep -qx "$name"
+}
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --config)
+      [ "$#" -ge 2 ] || die "--config needs a path" 2
+      CONFIG=$2
+      shift 2
+      ;;
+    --session)
+      [ "$#" -ge 2 ] || die "--session needs a name" 2
+      SESSION=$2
+      shift 2
+      ;;
+    --list)
+      list_layouts
+      exit 0
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    --*)
+      die "unknown option: $1" 2
+      ;;
+    *)
+      [ -z "$LAYOUT" ] || die "only one layout may be given" 2
+      LAYOUT=$1
+      shift
+      ;;
+  esac
+done
+
+[ -n "$LAYOUT" ] || { usage >&2; exit 2; }
+[ -f "$CONFIG" ] || die "missing config: $CONFIG" 2
+layout_exists "$LAYOUT" || die "unknown layout: $LAYOUT" 2
+[ -n "$SESSION" ] || SESSION=$LAYOUT
+
+apply_layout "$CONFIG" "$LAYOUT" "$SESSION"
+echo "session ready: $SESSION"
