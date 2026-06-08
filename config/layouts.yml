@@ -8,6 +8,12 @@
         {"name": "report", "panes": ["echo report: draft findings"]}
       ]
     },
+    "triage": {
+      "windows": [
+        {"name": "inbox", "panes": ["echo triage: sort incoming notes"]},
+        {"name": "decide", "panes": ["echo triage: mark owner and next step"]}
+      ]
+    },
     "deploy": {
       "windows": [
         {"name": "preflight", "panes": ["echo deploy: confirm window"]},

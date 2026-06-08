@@ -20,7 +20,7 @@ check() {
 }
 
 layouts=$(config_layout_names "$CONFIG" | paste -sd ' ' -)
-check "layout names" "audit deploy" "$layouts"
+check "layout names" "audit deploy triage" "$layouts"
 
 windows=$(config_windows "$CONFIG" "audit" | paste -sd ' ' -)
 check "audit windows" "scope checks report" "$windows"
@@ -28,16 +28,12 @@ check "audit windows" "scope checks report" "$windows"
 panes=$(config_panes "$CONFIG" "deploy" "observe" | paste -sd '|' -)
 check "deploy observe panes" "echo deploy: watch logs|echo deploy: keep rollback ready" "$panes"
 
-plan=$(render_plan "$CONFIG" "audit" "audit-test")
-expected_plan="session audit-test
-window scope
-pane echo scope: list hosts and owners
-pane echo scope: note open questions
-window checks
-pane echo checks: run baseline reads
-pane echo checks: capture diffs
-window report
-pane echo report: draft findings"
+plan=$(render_plan "$CONFIG" "triage" "triage-test")
+expected_plan="session triage-test
+window inbox
+pane echo triage: sort incoming notes
+window decide
+pane echo triage: mark owner and next step"
 check "render plan" "$expected_plan" "$plan"
 
 if [ "$failures" -ne 0 ]; then
