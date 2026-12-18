@@ -9,10 +9,11 @@ ROOT_DIR=$(cd -- "$SCRIPT_DIR/.." && pwd)
 CONFIG="$ROOT_DIR/config/layouts.yml"
 SESSION=""
 LAYOUT=""
+DRY_RUN=0
 
 usage() {
   cat <<'USAGE'
-Usage: tmux-up [--config FILE] [--session NAME] <layout>
+Usage: tmux-up [--config FILE] [--session NAME] [--dry-run] <layout>
        tmux-up --list [--config FILE]
 USAGE
 }
@@ -38,6 +39,10 @@ while [ "$#" -gt 0 ]; do
       SESSION=$2
       shift 2
       ;;
+    --dry-run)
+      DRY_RUN=1
+      shift
+      ;;
     --list)
       list_layouts
       exit 0
@@ -61,6 +66,11 @@ done
 [ -f "$CONFIG" ] || die "missing config: $CONFIG" 2
 layout_exists "$LAYOUT" || die "unknown layout: $LAYOUT" 2
 [ -n "$SESSION" ] || SESSION=$LAYOUT
+
+if [ "$DRY_RUN" -eq 1 ]; then
+  render_plan "$CONFIG" "$LAYOUT" "$SESSION"
+  exit 0
+fi
 
 apply_layout "$CONFIG" "$LAYOUT" "$SESSION"
 echo "session ready: $SESSION"

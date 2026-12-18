@@ -36,6 +36,14 @@ window decide
 pane echo triage: mark owner and next step"
 check "render plan" "$expected_plan" "$plan"
 
+dry_plan=$("$ROOT_DIR/bin/tmux-up" --config "$CONFIG" --session dry-run-test --dry-run triage)
+expected_dry="session dry-run-test
+window inbox
+pane echo triage: sort incoming notes
+window decide
+pane echo triage: mark owner and next step"
+check "dry run plan" "$expected_dry" "$dry_plan"
+
 if [ "$failures" -ne 0 ]; then
   exit 1
 fi
